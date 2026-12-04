@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Recipe Assistant Prototype</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🍳</span>
+        <div>
+          <h1>AI Recipe Assistant</h1>
+          <p class="subtitle">Flask REST + OpenAI {{ model_name }} Prototype</p>
+        </div>
+      </div>
+      <div class="status-group">
+        {% if mock_mode %}
+          <span class="badge badge-warn">Demo Mock Mode</span>
+        {% elif api_key_configured %}
+          <span class="badge badge-ok">API Key Configured</span>
+        {% else %}
+          <span class="badge badge-err">API Key Missing (.env)</span>
+        {% endif %}
+        <button id="clear-btn" class="btn btn-secondary" type="button">New Session</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="chat-panel">
+        <div class="quick-prompts" aria-label="Example cooking requests">
+          <button class="chip" data-mode="recipe" data-prompt="Give me a 20-minute garlic butter salmon recipe with steamed broccoli.">
+            🍽️ Recipe
+          </button>
+          <button class="chip" data-mode="guidance" data-prompt="How do I know when chicken breast is fully cooked without drying it out?">
+            🧭 Guidance
+          </button>
+          <button class="chip" data-mode="substitution" data-prompt="What can I substitute for buttermilk in fluffy pancakes?">
+            🔄 Substitution
+          </button>
+          <button class="chip" data-mode="meal_suggestion" data-prompt="Suggest 3 quick high-protein dinners using chickpeas and spinach.">
+            💡 Meal Ideas
+          </button>
+        </div>
+
+        <div id="chat-feed" class="chat-feed">
+          <div class="empty-state">
+            <h2>Ask anything culinary</h2>
+            <p>
+              Try a recipe, cooking technique question, ingredient substitution, or meal idea.
+              Conversation history is preserved per session so you can ask follow-ups like
+              <em>"Make it dairy-free"</em> or <em>"Double the servings"</em>.
+            </p>
+          </div>
+        </div>
+
+        <form id="chat-form" class="composer" novalidate>
+          <div class="controls-row">
+            <label class="field">
+              <span>Mode</span>
+              <select id="mode-select" name="mode">
+                <option value="auto">Auto-detect</option>
+                <option value="recipe">Recipe</option>
+                <option value="guidance">Guidance</option>
+                <option value="substitution">Substitution</option>
+                <option value="meal_suggestion">Meal Suggestion</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Servings</span>
+              <input id="servings-input" name="servings" type="number" min="1" max="50" placeholder="e.g. 2" />
+            </label>
+            <label class="field field-wide">
+              <span>Dietary Preferences (comma-separated)</span>
+              <input id="dietary-input" name="dietary" type="text" placeholder="e.g. vegetarian, gluten-free" />
+            </label>
+          </div>
+
+          <div class="input-row">
+            <textarea
+              id="message-input"
+              name="message"
+              rows="2"
+              placeholder="Ask for a recipe, substitution, cooking tip, or meal suggestion..."
+            ></textarea>
+            <button id="send-btn" class="btn btn-primary" type="submit">Send</button>
+          </div>
+          <p id="form-error" class="form-error" role="alert" hidden></p>
+        </form>
+      </section>
+
+      <aside class="inspector-panel">
+        <div class="inspector-header">
+          <h2>REST JSON Inspector</h2>
+          <span id="session-label" class="session-pill">Session: ...</span>
+        </div>
+        <p class="inspector-note">
+          Live payload sent to <code>POST /api/chat</code> and the formatted JSON response returned by Flask.
+        </p>
+        <div class="inspector-block">
+          <h3>Last Request Payload</h3>
+          <pre id="last-request-json">{}</pre>
+        </div>
+        <div class="inspector-block">
+          <h3>Last Response JSON</h3>
+          <pre id="last-response-json">{}</pre>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
